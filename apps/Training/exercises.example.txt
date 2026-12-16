@@ -1,0 +1,8 @@
+# One exercise per line. Save this as exercises.txt to use your own list.
+Squat
+Bench press
+Deadlift
+Overhead press
+Row
+Pull-ups
+Push-ups

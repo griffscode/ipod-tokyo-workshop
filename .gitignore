@@ -1,0 +1,10 @@
+config.ini
+calendars.ini
+data/
+.venv/
+__pycache__/
+.DS_Store
+._*
+*.ics
+backups/
+tools/theme_personal.py

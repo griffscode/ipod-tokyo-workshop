@@ -1,0 +1,14 @@
+[shortcut]
+type: file
+data: /.rockbox/rocks/apps/agenda.lua
+name: Agenda
+
+[shortcut]
+type: file
+data: /.rockbox/rocks/apps/training_log.lua
+name: Training log
+
+[shortcut]
+type: time
+data: sleep
+name: Sleep timer
