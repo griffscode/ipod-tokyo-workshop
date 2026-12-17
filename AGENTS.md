@@ -30,7 +30,7 @@ The person in front of you has an old iPod and wants it working the way they lik
 
 ## Changing things
 - **A new step:** `docs/add-a-step.md`. Only write to the iPod with `ctx.put()` and `ctx.write()`, because they respect the preview. Never add a step that deletes.
-- **The look:** edit `tools/build_theme.py` and run it (needs Pillow). Personal changes can go in `tools/theme_personal.py`, which git ignores: any setting near the top of `build_theme.py` can be replaced there.
+- **The look:** `tools/build_look.py` has the layout, the skies and their hours, `tools/build_theme.py` the colours and shared parts, `tools/pictures/` the drawings. Run `build_look.py` after a change (needs Pillow). Personal changes can go in `tools/theme_personal.py`, which git ignores: any setting near the top of `build_theme.py` can be replaced there. If their Library menu calls the list of artists something else, set `ARTISTS_TITLE` there, or the sun with the letter won't show.
 - **After changing `sync.py` or `steps/`:** `python -m unittest discover tests`.
 
 ## Things that cost us time
@@ -38,5 +38,6 @@ The person in front of you has an old iPod and wants it working the way they lik
 - Rockbox can't show progressive JPEGs. That's the usual reason a cover is missing.
 - The iPod has no time zone. Its clock and file dates are local time, so never compare them with the computer's.
 - The lock screen reads the next event when the iPod starts up. Restart it to see a new one.
-- An app can't load its own fonts: Rockbox gives the spare memory to the music. The theme keeps the timer's font loaded for it.
+- An app can't load its own fonts: Rockbox gives the spare memory to the music.
+- Letters in a theme always get a box in one flat colour behind them. Never put them on top of a drawing.
 - Rockbox's filename limits are FAT's: no `: ? " * < > |` in names.

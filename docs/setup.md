@@ -12,6 +12,8 @@ unzip TokyoWorkshop.zip -d /Volumes/IPOD
 
 On the iPod: Settings > Theme Settings > Browse Theme Files > TokyoWorkshop.
 
+**The short main menu.** The drawings belong to five lines: Library, Playlists, Now playing, Shortcuts and Settings. To get just those: Settings > Manage Settings > Browse .cfg Files > `Short main menu`. With the normal menu everything works too, but most lines show the same sunrise.
+
 The apps are in Plugins > Applications. To get them in the Shortcuts menu, copy [`apps/shortcuts.example.txt`](../apps/shortcuts.example.txt) to `.rockbox/shortcuts.txt` on the iPod. Already have shortcuts? Add these to the end of yours.
 
 For your own gym exercises, save `Training/exercises.example.txt` as `exercises.txt` in the same folder on the iPod and change the list.

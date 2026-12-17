@@ -11,7 +11,6 @@ CSV columns:
 ]]--
 
 require "strftime"          -- provides os.date on Rockbox
-require "actions"           -- rb.actions / rb.contexts for the timers
 
 local DIR    = "/Training"
 local LOG    = DIR .. "/log.csv"
@@ -202,162 +201,12 @@ local function recent()
     pick("Recent", labels)
 end
 
-
--- ---------- gym timers (Rest timer + Stopwatch) ----------------------------
--- Full-screen, Tokyo Workshop colours, big digits. Backlight held on while
--- a timer runs. Select = start/pause, Menu/Back = leave.
-local FONT_BIG   = "/.rockbox/fonts/64-Workshop-Digits.fnt"   -- digits only
-local C = {}
-local function colours()
-    C.bg    = rb.lcd_rgbpack(0x31, 0x35, 0x31)   -- exactly the theme's grey on this screen
-    C.cream = rb.lcd_rgbpack(0xE6, 0xD7, 0xBD)
-    C.sage  = rb.lcd_rgbpack(0xA3, 0xAD, 0x8F)
-    C.muted = rb.lcd_rgbpack(0xA5, 0xA3, 0x9C)
-    C.rust  = rb.lcd_rgbpack(0xB5, 0x53, 0x2A)
-    C.track = rb.lcd_rgbpack(0x4A, 0x4A, 0x46)
-end
-
--- The theme already keeps this font in memory, so this only borrows it. Don't load a font of
--- our own here: Rockbox lends all free memory to the music, so it fails, and loading one of the
--- theme's larger fonts makes the lock screen use the wrong one. Without the theme: plain digits.
-local FB = -1
-local function load_fonts()
-    if FB < 0 then FB = rb.font_load(FONT_BIG) or -1 end
-end
-
-local function fonts()
-    for _ = 1, 10 do
-        load_fonts()
-        if FB >= 0 then break end
-        rb.sleep(rb.HZ / 10)
-    end
-    return (FB >= 0) and FB or rb.FONT_UI, rb.FONT_UI
-end
-
-local function centred(text, font, y, colour)
-    rb.lcd_setfont(font)
-    rb.lcd_set_foreground(colour)
-    local _, w = rb.font_getstringsize(text, font)
-    rb.lcd_putsxy(math.floor((rb.LCD_WIDTH - w) / 2), y, text)
-end
-
--- title (sage), big time (cream or rust), optional progress 0..1000, hint line
-local function screen(title, big_text, big_colour, progress, hint, fb, fs)
-    rb.lcd_set_background(C.bg)
-    rb.lcd_clear_display()
-    centred(title, fs, 34, C.sage)
-    centred(big_text, fb, 78, big_colour)
-    if progress then
-        local x, y, w = 40, 160, rb.LCD_WIDTH - 80
-        rb.lcd_set_foreground(C.track)
-        rb.lcd_fillrect(x, y, w, 4)
-        rb.lcd_set_foreground(C.rust)
-        rb.lcd_fillrect(x, y, math.floor(w * progress / 1000), 4)
-    end
-    centred(hint, fs, 196, C.muted)
-    rb.lcd_update()
-end
-
-local function chime()
-    for _ = 1, 3 do
-        rb.beep_play(1760, 180, 6000)
-        rb.sleep(rb.HZ / 3)
-    end
-end
-
-local function finish()
-    rb.backlight_use_settings()
-    rb.lcd_setfont(rb.FONT_UI)
-end
-
-local REST_SECS = {30, 45, 60, 90, 120, 150, 180, 240, 300}
-local last_rest = 90
-
-local function rest_timer()
-    local labels = {}
-    for i, v in ipairs(REST_SECS) do labels[i] = mmss(v) end
-    local i = pick("Rest timer", labels, index_of(REST_SECS, last_rest, 4))
-    if not i then return end
-    local total = REST_SECS[i]
-    last_rest = total
-    colours()
-    local fb, fs = fonts()
-    rb.backlight_force_on()
-    local HZ = rb.HZ
-    local ends = rb.current_tick() + total * HZ
-    local paused_left = nil
-    local A = rb.actions
-    while true do
-        local left_ticks = paused_left or (ends - rb.current_tick())
-        if left_ticks <= 0 then
-            screen("Rest over", "0:00", C.rust, 1000, "Back to it", fb, fs)
-            chime()
-            rb.sleep(HZ)
-            break
-        end
-        local left = math.floor((left_ticks + HZ - 1) / HZ)
-        screen(paused_left and "Rest · paused" or "Rest", mmss(left),
-               left <= 5 and C.rust or C.cream,
-               1000 - math.floor(left_ticks * 1000 / (total * HZ)),
-               paused_left and "Select resume · Menu stop" or "Select pause · Menu stop", fb, fs)
-        local act = rb.get_action(rb.contexts.CONTEXT_STD, HZ / 5)
-        if act == A.ACTION_STD_CANCEL or act == A.ACTION_STD_MENU then break
-        elseif act == A.ACTION_STD_OK then
-            if paused_left then
-                ends = rb.current_tick() + paused_left
-                paused_left = nil
-            else
-                paused_left = ends - rb.current_tick()
-            end
-        end
-    end
-    finish()
-end
-
-local function stopwatch()
-    colours()
-    local fb, fs = fonts()
-    rb.backlight_force_on()
-    local HZ, A = rb.HZ, rb.actions
-    local running, started, banked = false, 0, 0     -- banked = ticks before the current run
-    while true do
-        local t = banked + (running and (rb.current_tick() - started) or 0)
-        local secs = math.floor(t / HZ)
-        local text = mmss(secs) .. "." .. tostring(math.floor((t % HZ) * 10 / HZ))
-        local hint = running and "Select pause · Menu stop"
-                     or (t > 0 and "Select resume · Prev reset" or "Select start · Menu stop")
-        screen(running and "Stopwatch" or (t > 0 and "Stopwatch · paused" or "Stopwatch"),
-               text, running and C.cream or C.sage, nil, hint, fb, fs)
-        local act = rb.get_action(rb.contexts.CONTEXT_STD, HZ / 10)
-        if act == A.ACTION_STD_CANCEL or act == A.ACTION_STD_MENU then break
-        elseif act == A.ACTION_STD_OK then
-            if running then
-                banked = banked + (rb.current_tick() - started)
-                running = false
-            else
-                started = rb.current_tick()
-                running = true
-            end
-        elseif act == A.ACTION_STD_PREV and not running then
-            banked = 0
-        end
-    end
-    finish()
-end
-
 -- ---------- main -----------------------------------------------------------
-load_fonts()                 -- early first attempt (see load_fonts)
 local sel = 1
 while true do
-    sel = pick("Training log", {"Log a run", "Log gym", "Rest timer", "Stopwatch", "Recent"}, sel)
+    sel = pick("Training log", {"Log a run", "Log gym", "Recent"}, sel)
     if not sel then break end
     if sel == 1 then log_run()
     elseif sel == 2 then log_gym()
-    elseif sel == 3 then rest_timer()
-    elseif sel == 4 then stopwatch()
     else recent() end
 end
-
--- Hand the font back, so the theme isn't mixed up after the app closes.
-rb.lcd_setfont(rb.FONT_UI)
-if FB >= 0 then rb.font_unload(FB) end

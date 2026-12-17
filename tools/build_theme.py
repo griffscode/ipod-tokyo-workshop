@@ -75,7 +75,6 @@ FONTS = {
     6: f"17-{FONT}-SemiBold.fnt",
     7: f"40-{FONT}-ExtraBold.fnt",
     8: f"56-{FONT}-ExtraBold.fnt",
-    9: f"64-{FONT}-Digits.fnt",
 }
 UI_FONT = f"17-{FONT}-Regular.fnt"
 
@@ -192,9 +191,6 @@ AGENDA = "agenda/next.txt"
 def lock_viewports():
     """Hold-switch 'lock screen'. Same layout in the WPS and the SBS."""
     return f"""
-#--- Never shown: keeps the big digits in memory for the rest timer in training_log.lua.
-#    An app can't load a font by itself, because Rockbox gives all free memory to the music.
-%Vl(TimerFont,0,0,1,1,9)
 #--- Lock screen (hold switch on) ---
 #    First a blank full screen: it wipes the menu that was there before.
 %Vl(Lock,0,0,-,-,-)%Vb({BG})

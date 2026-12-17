@@ -2,7 +2,7 @@
 
 **An old iPod that knows what's next in my day.**
 
-![Six screens: the lock screen with the next event, now playing, the main menu, the agenda, the rest timer and the training log](docs/images/screens.png)
+![Six screens: the main menu with a sunrise behind Mount Fuji, the main menu with someone in a beanie listening to an iPod, now playing with a train crossing a river, and the lock screen in the morning, at dusk and at night](docs/images/screens.png)
 
 It's an iPod Classic with my music on it and no notifications. It runs [Rockbox](https://www.rockbox.org), free software made by people who never gave up on old music players.
 
@@ -10,8 +10,10 @@ This is what I built on top: a theme, two small apps, and a helper that gets eve
 
 ## What it does
 
-- **The lock screen shows what's next** in your calendar.
-- **It logs your runs and gym sessions**, and times the rests between sets.
+- **The lock screen shows what's next** in your calendar, by a river that goes from dawn to night with your day.
+- **Your song is a train.** It crosses the river while the music plays.
+- **The main menu has a view.** Scroll down and the sun goes with you.
+- **It logs your runs and gym sessions.**
 - **New music copies itself over** when you plug in.
 - **Covers show up straight away**, at the right size.
 - **You get a playlist of albums** you haven't played for a while.
@@ -28,7 +30,7 @@ You need an iPod Classic with Rockbox on it. If yours is in a drawer, start with
    `unzip TokyoWorkshop.zip -d /Volumes/IPOD`
 3. On the iPod: Settings > Theme Settings > Browse Theme Files > TokyoWorkshop.
 
-The two apps are in Plugins > Applications: `agenda` and `training_log`. [More on setting up](docs/setup.md), including shortcuts to them.
+The two apps are in Plugins > Applications: `agenda` and `training_log`. [More on setting up](docs/setup.md), including shortcuts to them and the short main menu.
 
 ## Want the rest?
 
@@ -63,6 +65,7 @@ Mine does a few more things that only make sense for me. That's the idea. Take t
 - Made on one iPod Classic (120 GB) and one Mac. The theme is drawn for the Classic's 320×240 screen.
 - The helper starts by itself on a Mac only. On Linux and Windows you can run it by hand, but I haven't tried it there.
 - The pictures above are from the Rockbox simulator, with bands I made up.
+- The drawings take about 1.4 MB of the iPod's 64 MB of memory.
 
 ## What's here
 
@@ -73,13 +76,13 @@ Mine does a few more things that only make sense for me. That's the idea. Take t
 | `sync.py`, `steps/` | The plug-in helper |
 | `theme/`, `apps/` | What's inside the zip |
 | `eq/` | Sound settings for a few headphones |
-| `tools/build_theme.py` | Change the colours or layout, and build the theme again |
+| `tools/` | Change the colours, the layout or the drawings, and build the theme again |
 | `docs/` | Setup, adding a step, bringing an iPod back |
 | `tests/` | Checks the helper on a pretend iPod |
 
 ## Credit where it's due
 
-None of this exists without [Rockbox](https://www.rockbox.org) and the people behind it. The bootloader for the Classic comes from the freemyipod crew. The letters are IBM Plex Sans. The sound settings lean on [AutoEq](https://github.com/jaakkopasanen/AutoEq), oratory1990, RTINGS and Earphones Archive. [The full list](THIRD-PARTY.md).
+None of this exists without [Rockbox](https://www.rockbox.org) and the people behind it. The bootloader for the Classic comes from the freemyipod crew. The letters are Dela Gothic One and IBM Plex Sans. The sound settings lean on [AutoEq](https://github.com/jaakkopasanen/AutoEq), oratory1990, RTINGS and Earphones Archive. [The full list](THIRD-PARTY.md).
 
 It shares its colours with [my phone](https://github.com/griffscode/sidephone-tokyo-workshop).
 
